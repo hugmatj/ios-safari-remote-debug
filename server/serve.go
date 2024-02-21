@@ -31,9 +31,18 @@ func getVersions(inputDir string) (iosVersions []string, err error) {
 	return
 }
 
+func arrayIncludes(array []string, match string) bool {
+	for _, v := range array {
+		if v == match {
+			return true
+		}
+	}
+	return false
+}
+
 func ListenCommand(ctx *cli.Context) (err error) {
 	inputDir := ctx.Path("input")
-	_, err = getVersions(inputDir)
+	iosValidVersions, err := getVersions(inputDir)
 	if err != nil {
 		return
 	}
@@ -49,6 +58,11 @@ func ListenCommand(ctx *cli.Context) (err error) {
 		r.Use(func(next http.Handler) http.Handler {
 			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				iosVersion := chi.URLParam(r, "iosVersion")
+				if !arrayIncludes(iosValidVersions, iosVersion) {
+					w.WriteHeader(http.StatusBadRequest)
+					w.Write([]byte("Unsupported iOS version"))
+					return
+				}
 				ctx := context.WithValue(r.Context(), keyIosVersion, iosVersion)
 				next.ServeHTTP(w, r.WithContext(ctx))
 			})
