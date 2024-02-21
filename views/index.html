@@ -83,7 +83,15 @@
 				</div>`
 			}
 			async function start() {
-				const devices = (await getDevices()).map(deviceDiv)
+				let devices
+				try {
+					devices = (await getDevices()).map(deviceDiv)
+				} catch (error) {
+					console.error(error)
+					document.querySelector('.errors').style.display = ''
+					document.querySelector('.loading').style.display = 'none'
+					return
+				}
 				document.querySelector('.devices').innerHTML = devices.join('')
 				document.querySelector('.loading').style.display = 'none'
 				document.querySelector('.ready').style.display = 'contents'
@@ -142,6 +150,12 @@
 				overflow: hidden;
 				text-overflow: ellipsis;
 			}
+			.errors {
+				padding: 0.5rem;
+				border: 1px solid #8e4f4f;
+				border-radius: 0.5rem;
+				background-color: #831d1d20;
+			}
 		</style>
 		<title>iOS Safari Remote Debugger</title>
 	</head>
@@ -155,6 +169,12 @@
 		</p>
 		<div class="loading" style="display: contents">
 			<p>Loading...</p>
+		</div>
+		<div class="errors" style="display: none">
+			<p>
+				Could not connect. Plug in an iPhone and run
+				<code>ios_webkit_debug_proxy</code> in your shell!
+			</p>
 		</div>
 		<div class="ready" style="display: none">
 			<h2>Connected devices</h2>
