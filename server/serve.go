@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"strings"
@@ -77,5 +78,6 @@ func ListenCommand(ctx *cli.Context) (err error) {
 	})
 
 	address := ctx.String("address")
+	log.Default().Printf("Listening on %s\n", address)
 	return http.ListenAndServe(address, router)
 }
