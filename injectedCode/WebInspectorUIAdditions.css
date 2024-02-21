@@ -1,0 +1,23 @@
+/* Adapted from https://github.com/HimbeersaftLP/ios-safari-remote-debug-kit/blob/d6212c27063c2ad6d7c672b3512da28995d7352e/src/injectedCode/InspectorFrontendHostStub.js */
+/* Fix warning symbol being too large */
+.navigation-bar .item.button > img {
+	width: 16px;
+}
+
+/* Fix "Add New Watch Expression" popover, because it used to use the canvas background */
+.popover {
+	background-color: var(--background-color-tertiary);
+}
+
+/* Remove title dock thingy */
+body:not(.mac-platform.monterey, .mac-platform.big-sur):not(.docked) {
+	--undocked-title-area-height: calc(0px / var(--zoom-factor));
+}
+
+.tab-bar > .tabs > .item {
+	border-top: none !important;
+}
+
+.tab-bar > .border.top {
+	display: none !important;
+}

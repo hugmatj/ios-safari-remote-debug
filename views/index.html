@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<script src="/build.js"></script>
+		<script>
+			const ATTR_REGEX = /[&"]/g
+			const CONTENT_REGEX = /[&<]/g
+			function escape(value, is_attr = false) {
+				const str = String(value)
+				const pattern = is_attr ? ATTR_REGEX : CONTENT_REGEX
+				pattern.lastIndex = 0
+				let escaped = ''
+				let last = 0
+				while (pattern.test(str)) {
+					const i = pattern.lastIndex - 1
+					const ch = str[i]
+					escaped +=
+						str.substring(last, i) +
+						(ch === '&' ? '&amp;' : ch === '"' ? '&quot;' : '&lt;')
+					last = i + 1
+				}
+				return escaped + str.substring(last)
+			}
+			function toSupportedVersion(version) {
+				const versionParts = version
+					.split('.')
+					.map(number => Number.parseInt(number))
+				const sameMajors = window.__buildData.iosVersions
+					.map(version =>
+						version.split('.').map(number => Number.parseInt(number))
+					)
+					.filter(version => version[0] == versionParts[0])
+				const greaterIndex = sameMajors.findIndex(sameMajor => {
+					return sameMajor[1] > versionParts[1]
+				})
+				return sameMajors[greaterIndex - 1].join('.')
+			}
+			async function getDevices() {
+				const devices = await fetch('http://127.0.0.1:9221/json').then(
+					response => response.json()
+				)
+				return devices.map(device => {
+					return {
+						...device,
+						tabs: fetch(`http://${device.url}/json`).then(response =>
+							response.json()
+						)
+					}
+				})
+			}
+			function tabDiv(tab, device) {
+				const prettyUrl = tab.url.replace(/https?:\/\//, '')
+				const debugUrl = `/debug/${toSupportedVersion(
+					device.deviceOSVersion
+				)}/?ws=${encodeURIComponent(
+					tab.webSocketDebuggerUrl.replace('ws://', '')
+				)}`
+				return `<a href="${escape(debugUrl, true)}" class="tab">
+					<h4 class="title">${escape(tab.title)}</h4>
+					<span class="url">${escape(prettyUrl)}</span>
+				</a>`
+			}
+			function deviceDiv(device) {
+				;(async () => {
+					const tabs = await device.tabs
+					const deviceElement = document.querySelector(
+						`#device-${device.deviceId}`
+					)
+					deviceElement.innerHTML += `<div class="tabs">${tabs
+						.map(tab => tabDiv(tab, device))
+						.join('')}</div>`
+				})()
+				return `<div class="device" id="device-${escape(
+					device.deviceId,
+					true
+				)}">
+					<h3 class="info">
+						<span class="name">${escape(device.deviceName)}</span>
+						<span class="version">iOS ${escape(device.deviceOSVersion)}</span>
+					</h3>
+				</div>`
+			}
+			async function start() {
+				const devices = (await getDevices()).map(deviceDiv)
+				document.querySelector('.devices').innerHTML = devices.join('')
+				document.querySelector('.loading').style.display = 'none'
+				document.querySelector('.ready').style.display = 'contents'
+			}
+			start()
+		</script>
+		<style>
+			:root {
+				color-scheme: light dark;
+				font-family: -webkit-system-font, 'DM Sans', sans-serif;
+			}
+			body {
+				background-color: hsl(0, 0%, 12%);
+			}
+			.devices {
+				padding: 0;
+				display: grid;
+				gap: 0.5rem;
+				grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+			}
+			.device {
+				display: grid;
+				gap: 0.25rem;
+				padding: 0.5rem;
+				border: 1px solid #5c5c5c;
+				border-radius: 0.5rem;
+				min-width: 0;
+			}
+			.device .info {
+				margin-block: 0;
+			}
+			.tabs {
+				margin-block-start: 0.5rem;
+				display: grid;
+				gap: 0.5rem;
+			}
+			.tab {
+				width: fit-content;
+				display: flex;
+				text-decoration: none;
+				flex-direction: column;
+				min-width: 0;
+				max-width: 100%;
+			}
+			.tab:hover .title {
+				text-decoration: underline;
+			}
+			.tab .title {
+				margin-block: 0;
+				font-weight: 600;
+				font-size: 1.125rem;
+			}
+			.tab .url {
+				font-size: 0.875rem;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+		</style>
+		<title>iOS Safari Remote Debugger</title>
+	</head>
+	<body>
+		<h1>iOS Safari Remote Debugger</h1>
+		<p>
+			WebKit's DevTools extracted for remote debugging with
+			<a href="https://github.com/google/ios-webkit-debug-proxy"
+				>ios-webkit-debug-proxy</a
+			>. All code besides this specific page is the copyrighted work of Apple.
+		</p>
+		<div class="loading" style="display: contents">
+			<p>Loading...</p>
+		</div>
+		<div class="ready" style="display: none">
+			<h2>Connected devices</h2>
+			<ul class="devices"></ul>
+		</div>
+	</body>
+</html>
