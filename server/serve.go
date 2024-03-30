@@ -14,6 +14,7 @@ import (
 )
 
 type key int
+
 const (
 	keyIosVersion key = iota
 )
@@ -26,7 +27,9 @@ func getVersions(inputDir string) (iosVersions []string, err error) {
 	}
 	iosVersions = make([]string, len(iosVersionsDirEntries))
 	for i, v := range iosVersionsDirEntries {
-		iosVersions[i] = v.Name()
+		name := v.Name()
+		name = strings.TrimSuffix(name, ".js")
+		iosVersions[i] = name
 	}
 	return
 }
@@ -58,6 +61,8 @@ func ListenCommand(ctx *cli.Context) (err error) {
 		r.Use(func(next http.Handler) http.Handler {
 			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				iosVersion := chi.URLParam(r, "iosVersion")
+				log.Default().Printf("iOS version: %s\n", iosVersion)
+				log.Default().Printf("iOS valid versions: %v\n", iosValidVersions)
 				if !arrayIncludes(iosValidVersions, iosVersion) {
 					w.WriteHeader(http.StatusBadRequest)
 					w.Write([]byte("Unsupported iOS version"))
