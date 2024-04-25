@@ -35,7 +35,9 @@
 				const greaterIndex = sameMajors.findIndex(sameMajor => {
 					return sameMajor[1] > versionParts[1]
 				})
-				return sameMajors[greaterIndex - 1].join('.')
+				const versionIndex =
+					greaterIndex != -1 ? greaterIndex - 1 : sameMajors.length - 1
+				return sameMajors[versionIndex].join('.')
 			}
 			async function getDevices() {
 				const devices = await fetch('http://127.0.0.1:9221/json').then(
