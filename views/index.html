@@ -32,12 +32,24 @@
 						version.split('.').map(number => Number.parseInt(number))
 					)
 					.filter(version => version[0] == versionParts[0])
+				if (sameMajors.length == 0) {
+					return {
+						version:
+							window.__buildData.iosVersions[
+								window.__buildData.iosVersions.length - 1
+							],
+						supported: false
+					}
+				}
 				const greaterIndex = sameMajors.findIndex(sameMajor => {
 					return sameMajor[1] > versionParts[1]
 				})
 				const versionIndex =
 					greaterIndex != -1 ? greaterIndex - 1 : sameMajors.length - 1
-				return sameMajors[versionIndex].join('.')
+				return {
+					version: sameMajors[versionIndex].join('.'),
+					supported: true
+				}
 			}
 			async function getDevices() {
 				const devices = await fetch('http://127.0.0.1:9221/json').then(
@@ -54,15 +66,17 @@
 			}
 			function tabDiv(tab, device) {
 				const prettyUrl = tab.url.replace(/https?:\/\//, '')
-				const debugUrl = `/debug/${toSupportedVersion(
+				const { version, supported } = toSupportedVersion(
 					device.deviceOSVersion
-				)}/?ws=${encodeURIComponent(
+				)
+				const debugUrl = `/debug/${version}/?ws=${encodeURIComponent(
 					tab.webSocketDebuggerUrl.replace('ws://', '')
 				)}`
 				return `<a href="${escape(debugUrl, true)}" class="tab">
 					<h4 class="title">${escape(tab.title)}</h4>
 					<span class="url">${escape(prettyUrl)}</span>
-				</a>`
+				</a>
+				${supported ? '' : '<span class="unsupported">Unsupported iOS version</span>'}`
 			}
 			function deviceDiv(device) {
 				;(async () => {
