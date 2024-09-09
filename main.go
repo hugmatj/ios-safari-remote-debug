@@ -11,20 +11,28 @@ import (
 
 func main() {
 	app := &cli.App{
+		Description: "A tool for remotely debugging iOS Safari",
 		Commands: []*cli.Command{
 			{
-				Name: "build",
+				Name:  "build",
 				Usage: "build the iOS Safari remote debugging tool",
 				Flags: []cli.Flag{
 					&cli.PathFlag{
-						Name: "output",
+						Name:    "output",
 						Aliases: []string{"o"},
-						Value: "dist",
-						Usage: "output built iOS Safari debugger to `DIR`",
+						Value:   "dist",
+						Usage:   "output built iOS Safari debugger to `DIR`",
+					},
+					&cli.StringFlag{
+						Name:    "tag",
+						Aliases: []string{"t"},
+						Value:   "main",
+						Usage:   "the tag to clone from the WebKit repository",
 					},
 				},
 				Action: func(ctx *cli.Context) error {
-					clonePath, err := build.Clone()
+					tag := ctx.String("tag")
+					clonePath, err := build.Clone(tag)
 					if err != nil {
 						return err
 					}
@@ -32,17 +40,17 @@ func main() {
 				},
 			},
 			{
-				Name: "serve",
+				Name:  "serve",
 				Usage: "serve the iOS Safari remote debugging tool once it's built",
 				Flags: []cli.Flag{
 					&cli.PathFlag{
-						Name: "input",
-						Value: "dist",
+						Name:    "input",
+						Value:   "dist",
 						Aliases: []string{"i"},
-						Usage: "serve built iOS Safari debugger from `DIR`",
+						Usage:   "serve built iOS Safari debugger from `DIR`",
 					},
 					&cli.StringFlag{
-						Name: "address",
+						Name:  "address",
 						Usage: "the address to listen on",
 						Value: ":8924",
 					},
@@ -53,6 +61,6 @@ func main() {
 	}
 
 	if err := app.Run(os.Args); err != nil {
-        log.Fatal().Err(err).Send()
-    }
+		log.Fatal().Err(err).Send()
+	}
 }

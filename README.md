@@ -16,7 +16,8 @@ Follow the steps above, and navigate to [ios-safari-debug.besties.house](https:/
 git clone https://git.gay/besties/ios-safari-remote-debug/
 cd ios-safari-remote-debug
 go build
-./ios-safari-remote-debug build
+# Use a current release tag (Otherwise you'll likely have JS bundled in that's too new for your browser)
+./ios-safari-remote-debug build -t releases/Apple/Safari-17.5-macOS-14.5
 ./ios-safari-remote-debug serve
 ```
 

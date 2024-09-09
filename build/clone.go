@@ -6,13 +6,13 @@ import (
 	"os/exec"
 )
 
-func Clone() (webkitDir string, err error) {
+func Clone(tagName string) (webkitDir string, err error) {
 	webkitDir = fmt.Sprintf("%s/WebKit", os.TempDir())
 	err = os.RemoveAll(webkitDir)
 	if err != nil {
 		return
 	}
-	cloneCommand := exec.Command("git", "clone", "--depth", "1", "--filter=blob:none", "--sparse", "https://github.com/WebKit/WebKit.git", webkitDir)
+	cloneCommand := exec.Command("git", "clone", "-b", tagName, "--depth", "1", "--filter=blob:none", "--sparse", "https://github.com/WebKit/WebKit.git", webkitDir)
 	cloneCommand.Stdout = os.Stdout
 	cloneCommand.Stderr = os.Stderr
 	err = cloneCommand.Run()
