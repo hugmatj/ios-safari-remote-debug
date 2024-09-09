@@ -8,7 +8,7 @@ You will need to run an install of [ios_webkit_debug_proxy](https://github.com/g
 
 ## Use an external install
 
-Follow the steps above, and navigate to [ios-safari-debug.besties.house](https://ios-safari-debug.besties.house/).
+Follow the steps above, and navigate to [ios-safari-debug.besties.house](https://ios-safari-debug.besties.house/). You may need a CORS unblocking extension such as [this one](https://chromewebstore.google.com/detail/allow-cors-access-control/lhobafahddgcelffkeicbaginigeejlf)-- you should not allow this on sites you do not trust!
 
 ## Selfhosting
 
@@ -21,3 +21,7 @@ go build
 ```
 
 Then, once again run `ios_webkit_debug_proxy`. Then you can navigate to http://127.0.0.1:8924!
+
+## License
+
+WebKit is the copyrighted work of Apple. ios-safari-remote-debug is (c) [besties](https://besties.house) ([hazycora](https://hazy.sh)) and under the AGPL.
